@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaxRadar — Prospecção de Notícias Tributárias</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #f7f8fa;
+      --surface:     #ffffff;
+      --border:      #e2e6ed;
+      --border-soft: #edf0f4;
+      --accent:      #1a56db;
+      --accent-hover:#1344b8;
+      --accent-light:#e8effe;
+      --accent-mid:  #3b6efa;
+      --text-primary:#1a202c;
+      --text-secondary:#4a5568;
+      --text-muted:  #8896ab;
+      --green:       #0d9f6e;
+      --green-bg:    #e6faf4;
+      --red:         #e53e3e;
+      --red-bg:      #fff5f5;
+      --tag-bg:      #edf2ff;
+      --tag-text:    #3730a3;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,.07);
+      --shadow-md:   0 4px 16px rgba(0,0,0,.09);
+      --shadow-lg:   0 8px 32px rgba(0,0,0,.11);
+      --radius:      10px;
+      --radius-lg:   16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 20px; height: 20px; fill: #fff; }
+    .logo-text { font-size: 1.2rem; font-weight: 700; color: var(--text-primary); letter-spacing: -.3px; }
+    .logo-sub { font-size: .75rem; color: var(--text-muted); margin-top: -2px; }
+    .header-badge {
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: .3px;
+    }
+
+    /* ── Main Layout ── */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* ── Search Panel ── */
+    .search-panel { margin-bottom: 24px; }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    @media (max-width: 768px) {
+      .filters-grid { grid-template-columns: 1fr 1fr; }
+      .search-btn-wrap { grid-column: 1/-1; }
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: .2px;
+    }
+
+    input[type="date"], input[type="text"] {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: .9rem;
+      color: var(--text-primary);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      width: 100%;
+    }
+    input[type="date"]:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(26,86,219,.1);
+      background: var(--surface);
+    }
+
+    /* ── Keyword Scroll ── */
+    .keywords-section { margin-top: 20px; }
+    .kw-scroll-wrap {
+      overflow-x: auto;
+      padding: 10px 0 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .kw-scroll-wrap::-webkit-scrollbar { height: 4px; }
+    .kw-scroll-wrap::-webkit-scrollbar-track { background: transparent; }
+    .kw-scroll-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .keywords-row {
+      display: flex;
+      gap: 8px;
+      width: max-content;
+    }
+    .kw-chip {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: .8rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s;
+      user-select: none;
+    }
+    .kw-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+    }
+    .kw-chip.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* ── Sources ── */
+    .sources-section { margin-top: 20px; }
+    .sources-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .src-chip {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: .78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all .15s;
+      user-select: none;
+    }
+    .src-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .src-chip.active { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+
+    /* ── Buttons ── */
+    .btn {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: .9rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all .18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 24px;
+      box-shadow: 0 2px 8px rgba(26,86,219,.25);
+    }
+    .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 14px rgba(26,86,219,.35); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text-secondary);
+      padding: 10px 18px;
+      border: 1.5px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      font-size: .82rem;
+    }
+    .btn-ghost:hover { color: var(--accent); background: var(--accent-light); }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Status / Progress ── */
+    #status-bar {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: var(--accent-light);
+      border: 1px solid #c3d3fb;
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      font-size: .88rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid #c3d3fb;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Results Header ── */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .results-count {
+      font-size: .88rem;
+      color: var(--text-muted);
+    }
+    .results-count strong { color: var(--text-primary); }
+
+    /* ── News Grid ── */
+    #results-section { display: none; }
+
+    .news-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .news-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      transition: border-color .15s, box-shadow .15s;
+      cursor: pointer;
+    }
+    .news-item:hover { border-color: var(--accent); box-shadow: var(--shadow-md); }
+    .news-item.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      box-shadow: 0 0 0 2px rgba(26,86,219,.12);
+    }
+
+    .news-checkbox {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+    .news-item.selected .news-checkbox {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .news-checkbox-mark {
+      display: none;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .news-item.selected .news-checkbox-mark { display: block; }
+
+    .news-body { flex: 1; min-width: 0; }
+
+    .news-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .news-source-badge {
+      font-size: .7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      letter-spacing: .2px;
+      text-transform: uppercase;
+    }
+    .news-date {
+      font-size: .75rem;
+      color: var(--text-muted);
+    }
+
+    .news-title {
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .news-item:hover .news-title { color: var(--accent); }
+    .news-item.selected .news-title { color: var(--accent-hover); }
+
+    .news-description {
+      font-size: .83rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .news-link {
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-top: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* ── Empty / Error states ── */
+    .empty-state {
+      text-align: center;
+      padding: 56px 24px;
+      color: var(--text-muted);
+    }
+    .empty-state svg { width: 48px; height: 48px; opacity: .25; margin-bottom: 12px; }
+    .empty-state p { font-size: .95rem; }
+
+    .error-banner {
+      background: var(--red-bg);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: .85rem;
+      color: var(--red);
+      margin-bottom: 16px;
+    }
+
+    /* ── Export Panel ── */
+    #export-panel {
+      display: none;
+      margin-top: 24px;
+    }
+    .export-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .export-label {
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    textarea#export-text {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: .84rem;
+      color: var(--text-primary);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      width: 100%;
+      height: 280px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.6;
+      transition: border-color .2s;
+    }
+    textarea#export-text:focus { border-color: var(--accent); background: var(--surface); }
+
+    .copy-success {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: .82rem;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* ── Pagination ── */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 24px;
+    }
+    .page-btn {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: .85rem;
+      font-weight: 600;
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all .15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .page-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .page-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .page-btn:disabled { opacity: .35; cursor: default; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: .76rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-soft);
+      background: var(--surface);
+    }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: var(--border-soft); margin: 20px 0; }
+
+    /* ── Tooltip ── */
+    [title] { cursor: help; }
+
+    /* ── Loading skeleton ── */
+    @keyframes shimmer {
+      0% { background-position: -600px 0; }
+      100% { background-position: 600px 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #f0f3f8 25%, #e6eaf2 50%, #f0f3f8 75%);
+      background-size: 600px 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">TaxRadar</div>
+        <div class="logo-sub">Prospecção de Notícias Tributárias</div>
+      </div>
+    </a>
+    <span class="header-badge">⚡ Ao Vivo</span>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<main>
+
+  <!-- SEARCH CARD -->
+  <div class="card search-panel">
+    <div class="section-title">🔍 Filtros de Busca</div>
+
+    <!-- Date + Keyword text -->
+    <div class="filters-grid">
+      <div class="field-group">
+        <label class="field-label" for="date-start">Data Inicial</label>
+        <input type="date" id="date-start" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="date-end">Data Final</label>
+        <input type="date" id="date-end" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="custom-kw">Palavra-chave personalizada</label>
+        <input type="text" id="custom-kw" placeholder="ex: IRPJ distribuição de lucros…" />
+      </div>
+      <div class="search-btn-wrap" style="display:flex;gap:8px;align-items:flex-end;">
+        <button class="btn btn-primary" onclick="startSearch()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Buscar
+        </button>
+        <button class="btn btn-secondary" onclick="clearAll()" title="Limpar todos os filtros">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Keywords chips -->
+    <div class="keywords-section">
+      <div class="field-label" style="margin-bottom:10px;">Temas rápidos — clique para selecionar (múltiplos permitidos)</div>
+      <div class="kw-scroll-wrap">
+        <div class="keywords-row" id="kw-row"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Sources -->
+    <div class="sources-section">
+      <div class="field-label" style="margin-bottom:10px;">Fontes de pesquisa</div>
+      <div class="sources-grid" id="sources-grid"></div>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div id="status-bar">
+    <div class="spinner"></div>
+    <span id="status-text">Buscando notícias…</span>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results-section">
+    <div class="results-header">
+      <div class="results-count">
+        Exibindo <strong id="showing-count">0</strong> de <strong id="total-count">0</strong> notícias
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="selectAll()">✔ Selecionar todas</button>
+        <button class="btn btn-ghost" onclick="deselectAll()">✕ Desmarcar todas</button>
+        <button class="btn btn-secondary" onclick="generateExport()" id="export-btn">
+          📋 Gerar texto copiável (<span id="sel-count">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <div id="error-container"></div>
+    <div class="news-list" id="news-list"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- EXPORT -->
+  <div id="export-panel" class="card">
+    <div class="export-header">
+      <span class="export-label">📄 Texto gerado — pronto para copiar e colar</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="copy-success" id="copy-success">✅ Copiado!</span>
+        <button class="btn btn-primary" onclick="copyExport()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar texto
+        </button>
+        <button class="btn btn-secondary" onclick="document.getElementById('export-panel').style.display='none'">Fechar</button>
+      </div>
+    </div>
+    <textarea id="export-text" readonly></textarea>
+  </div>
+
+</main>
+
+<footer>
+  TaxRadar · Agregador de notícias tributárias · Fontes: Conjur, JOTA, Valor Econômico, Migalhas, Rota da Jurisprudência, Jus.com.br, LexLegal, STF, STJ, CARF
+</footer>
+
+<!-- ═══════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════ -->
+<script>
+/* ──────────────────────────────────────────────
+   CONFIGURATION
+────────────────────────────────────────────── */
+const KEYWORDS = [
+  "ICMS","ISS","IPI","IRPF","IRPJ","CSLL","PIS","COFINS","Simples","Reforma",
+  "Tributação","Fiscalização","Autuação","Execução","Contencioso","Crédito",
+  "Compensação","Restituição","Isenção","Imunidade","Alíquota","Base",
+  "Substituição","Retenção","Sonegação","Planejamento","Compliance",
+  "Contribuição","Aduaneiro","Importação","Exportação","Transferência",
+  "Lucro","Arbitramento","Prescrição","Decadência","Parcelamento",
+  "Transação","Multa","Dívida","Receita","Fazenda","CARF","STF","STJ"
+];
+
+const SOURCES = [
+  { id:"conjur",    label:"Conjur",    url:"https://www.conjur.com.br/",         rss:"https://www.conjur.com.br/rss.xml" },
+  { id:"jota",      label:"JOTA",      url:"https://www.jota.info/tributos",     rss:"https://www.jota.info/feed" },
+  { id:"valor",     label:"Valor Econ.",url:"https://valor.globo.com/",          rss:"https://pox.globo.com/rss/valor/" },
+  { id:"migalhas",  label:"Migalhas",  url:"https://www.migalhas.com.br/",       rss:"https://www.migalhas.com.br/rss/quentes" },
+  { id:"rota",      label:"Rota Jurisp.",url:"https://rotadajurisprudencia.com.br/", rss:"https://rotadajurisprudencia.com.br/feed" },
+  { id:"jus",       label:"Jus.com.br",url:"https://jus.com.br/",               rss:"https://jus.com.br/feed/artigos" },
+  { id:"lexlegal",  label:"LexLegal",  url:"https://lexlegal.com.br/",           rss:"https://lexlegal.com.br/feed" },
+  { id:"stf",       label:"STF",       url:"https://noticias.stf.jus.br/",       rss:"https://noticias.stf.jus.br/feed" },
+  { id:"stj",       label:"STJ",       url:"https://www.stj.jus.br/sites/portalp/Comunicacao/Ultimas-noticias", rss:"https://www.stj.jus.br/sites/portalp/Comunicacao/Noticias/RSS/Noticias" },
+  { id:"carf",      label:"CARF",      url:"https://www.gov.br/carf/pt-br/assuntos/noticias", rss:"https://www.gov.br/carf/pt-br/assuntos/noticias/RSS" }
+];
+
+/* Google RSS-to-JSON proxy (public, no key needed) */
+const RSS2JSON = "https://api.rss2json.com/v1/api.json?rss_url=";
+const PER_PAGE = 15;
+
+/* ──────────────────────────────────────────────
+   STATE
+────────────────────────────────────────────── */
+let allNews      = [];
+let filteredNews = [];
+let selected     = new Set();
+let activePage   = 1;
+let activeKws    = new Set();
+let activeSrcs   = new Set(SOURCES.map(s => s.id));
+
+/* ──────────────────────────────────────────────
+   INIT
+────────────────────────────────────────────── */
+document.addEventListener("DOMContentLoaded", () => {
+  buildKeywords();
+  buildSources();
+
+  // Default dates: last 7 days
+  const today = new Date();
+  const week  = new Date(today); week.setDate(week.getDate() - 7);
+  document.getElementById("date-end").value   = fmtDateInput(today);
+  document.getElementById("date-start").value = fmtDateInput(week);
+});
+
+function fmtDateInput(d) {
+  return d.toISOString().slice(0,10);
+}
+
+/* ──────────────────────────────────────────────
+   BUILD UI
+────────────────────────────────────────────── */
+function buildKeywords() {
+  const row = document.getElementById("kw-row");
+  KEYWORDS.forEach(kw => {
+    const chip = document.createElement("button");
+    chip.className = "kw-chip";
+    chip.textContent = kw;
+    chip.onclick = () => toggleKw(kw, chip);
+    row.appendChild(chip);
+  });
+}
+
+function buildSources() {
+  const grid = document.getElementById("sources-grid");
+  SOURCES.forEach(src => {
+    const chip = document.createElement("button");
+    chip.className = "src-chip active";
+    chip.id = "src-" + src.id;
+    chip.textContent = src.label;
+    chip.onclick = () => toggleSrc(src.id, chip);
+    grid.appendChild(chip);
+  });
+}
+
+function toggleKw(kw, el) {
+  if (activeKws.has(kw)) { activeKws.delete(kw); el.classList.remove("active"); }
+  else                    { activeKws.add(kw);    el.classList.add("active"); }
+}
+
+function toggleSrc(id, el) {
+  if (activeSrcs.has(id)) { activeSrcs.delete(id); el.classList.remove("active"); }
+  else                    { activeSrcs.add(id);    el.classList.add("active"); }
+}
+
+function clearAll() {
+  activeKws.clear();
+  document.querySelectorAll(".kw-chip").forEach(c => c.classList.remove("active"));
+  document.getElementById("custom-kw").value = "";
+  const today = new Date();
+  const week  = new Date(today); week.setDate(week.getDate() - 7);
+  document.getElementById("date-end").value   = fmtDateInput(today);
+  document.getElementById("date-start").value = fmtDateInput(week);
+}
+
+/* ──────────────────────────────────────────────
+   SEARCH
+────────────────────────────────────────────── */
+async function startSearch() {
+  const startVal = document.getElementById("date-start").value;
+  const endVal   = document.getElementById("date-end").value;
+  const customKw = document.getElementById("custom-kw").value.trim();
+
+  if (!activeSrcs.size) {
+    showError("Selecione ao menos uma fonte de pesquisa."); return;
+  }
+
+  const dateFrom = startVal ? new Date(startVal + "T00:00:00") : null;
+  const dateTo   = endVal   ? new Date(endVal   + "T23:59:59") : null;
+
+  const keywordsToSearch = [...activeKws];
+  if (customKw) keywordsToSearch.push(customKw);
+
+  setStatus(true, "Buscando notícias nas fontes selecionadas…");
+  document.getElementById("results-section").style.display = "none";
+  document.getElementById("export-panel").style.display    = "none";
+  document.getElementById("error-container").innerHTML     = "";
+  allNews = []; selected.clear();
+
+  const sources = SOURCES.filter(s => activeSrcs.has(s.id));
+  const promises = sources.map(src => fetchSource(src));
+  const results  = await Promise.allSettled(promises);
+
+  let errors = [];
+  results.forEach((r, i) => {
+    if (r.status === "fulfilled") {
+      allNews.push(...r.value);
+    } else {
+      errors.push(sources[i].label);
+    }
+  });
+
+  // Deduplicate by link
+  const seen = new Set();
+  allNews = allNews.filter(n => {
+    if (seen.has(n.link)) return false;
+    seen.add(n.link); return true;
+  });
+
+  // Filter by date
+  if (dateFrom || dateTo) {
+    allNews = allNews.filter(n => {
+      if (!n.pubDate) return true;
+      const d = new Date(n.pubDate);
+      if (dateFrom && d < dateFrom) return false;
+      if (dateTo   && d > dateTo)   return false;
+      return true;
+    });
+  }
+
+  // Filter by keywords
+  if (keywordsToSearch.length) {
+    const kwLower = keywordsToSearch.map(k => k.toLowerCase());
+    allNews = allNews.filter(n => {
+      const text = (n.title + " " + (n.description||"")).toLowerCase();
+      return kwLower.some(k => text.includes(k));
+    });
+  }
+
+  // Sort by date desc
+  allNews.sort((a, b) => {
+    const da = a.pubDate ? new Date(a.pubDate) : 0;
+    const db = b.pubDate ? new Date(b.pubDate) : 0;
+    return db - da;
+  });
+
+  filteredNews = allNews;
+  activePage = 1;
+
+  setStatus(false);
+  document.getElementById("results-section").style.display = "block";
+
+  if (errors.length) {
+    showError(`Não foi possível carregar: ${errors.join(", ")}. Isso pode ocorrer por restrições de CORS em algumas fontes.`);
+  }
+
+  renderPage();
+}
+
+async function fetchSource(src) {
+  const url = RSS2JSON + encodeURIComponent(src.rss) + "&count=50";
+  const resp = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!resp.ok) throw new Error("HTTP " + resp.status);
+  const data = await resp.json();
+  if (data.status !== "ok") throw new Error(data.message || "Feed error");
+  return (data.items || []).map(item => ({
+    title:       item.title       || "(sem título)",
+    link:        item.link        || item.guid || "#",
+    description: stripHtml(item.description || item.content || ""),
+    pubDate:     item.pubDate     || item.published || null,
+    source:      src.label,
+    sourceUrl:   src.url
+  }));
+}
+
+function stripHtml(html) {
+  const d = document.createElement("div");
+  d.innerHTML = html;
+  return (d.textContent || "").replace(/\s+/g, " ").trim().slice(0, 280);
+}
+
+/* ──────────────────────────────────────────────
+   RENDER
+────────────────────────────────────────────── */
+function renderPage() {
+  const list = document.getElementById("news-list");
+  list.innerHTML = "";
+
+  const total = filteredNews.length;
+  const pages = Math.ceil(total / PER_PAGE);
+  const start = (activePage - 1) * PER_PAGE;
+  const pageItems = filteredNews.slice(start, start + PER_PAGE);
+
+  document.getElementById("total-count").textContent   = total;
+  document.getElementById("showing-count").textContent = pageItems.length;
+  document.getElementById("sel-count").textContent     = selected.size;
+
+  if (total === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        <p>Nenhuma notícia encontrada com os filtros selecionados.<br>Tente ampliar o intervalo de datas ou remover palavras-chave.</p>
+      </div>`;
+    renderPagination(0);
+    return;
+  }
+
+  pageItems.forEach((news, localIdx) => {
+    const globalIdx = start + localIdx;
+    const id = "news-" + globalIdx;
+    const isSel = selected.has(globalIdx);
+    const dateStr = news.pubDate ? new Date(news.pubDate).toLocaleDateString("pt-BR", { day:"2-digit", month:"short", year:"numeric" }) : "—";
+
+    const item = document.createElement("div");
+    item.className = "news-item" + (isSel ? " selected" : "");
+    item.id = id;
+    item.innerHTML = `
+      <div class="news-checkbox">
+        <span class="news-checkbox-mark">✓</span>
+      </div>
+      <div class="news-body">
+        <div class="news-meta">
+          <span class="news-source-badge">${esc(news.source)}</span>
+          <span class="news-date">📅 ${dateStr}</span>
+        </div>
+        <div class="news-title">${esc(news.title)}</div>
+        ${news.description ? `<div class="news-description">${esc(news.description)}</div>` : ""}
+        <div class="news-link">🔗 ${esc(news.link)}</div>
+      </div>`;
+    item.onclick = () => toggleSelect(globalIdx, item);
+    list.appendChild(item);
+  });
+
+  renderPagination(pages);
+  updateSelCount();
+}
+
+function toggleSelect(idx, el) {
+  if (selected.has(idx)) { selected.delete(idx); el.classList.remove("selected"); }
+  else                   { selected.add(idx);    el.classList.add("selected"); }
+  updateSelCount();
+}
+
+function selectAll() {
+  filteredNews.forEach((_, i) => selected.add(i));
+  document.querySelectorAll(".news-item").forEach(el => el.classList.add("selected"));
+  updateSelCount();
+}
+
+function deselectAll() {
+  selected.clear();
+  document.querySelectorAll(".news-item").forEach(el => el.classList.remove("selected"));
+  updateSelCount();
+}
+
+function updateSelCount() {
+  document.getElementById("sel-count").textContent = selected.size;
+}
+
+function renderPagination(pages) {
+  const pg = document.getElementById("pagination");
+  pg.innerHTML = "";
+  if (pages <= 1) return;
+
+  const prev = document.createElement("button");
+  prev.className = "page-btn"; prev.textContent = "‹";
+  prev.disabled = activePage === 1;
+  prev.onclick = () => { activePage--; renderPage(); scrollTo(0,300); };
+  pg.appendChild(prev);
+
+  const maxVisible = 7;
+  let start = Math.max(1, activePage - 3);
+  let end   = Math.min(pages, start + maxVisible - 1);
+  if (end - start < maxVisible - 1) start = Math.max(1, end - maxVisible + 1);
+
+  for (let p = start; p <= end; p++) {
+    const btn = document.createElement("button");
+    btn.className = "page-btn" + (p === activePage ? " active" : "");
+    btn.textContent = p;
+    const pp = p;
+    btn.onclick = () => { activePage = pp; renderPage(); scrollTo(0,300); };
+    pg.appendChild(btn);
+  }
+
+  const next = document.createElement("button");
+  next.className = "page-btn"; next.textContent = "›";
+  next.disabled = activePage === pages;
+  next.onclick = () => { activePage++; renderPage(); scrollTo(0,300); };
+  pg.appendChild(next);
+}
+
+/* ──────────────────────────────────────────────
+   EXPORT
+────────────────────────────────────────────── */
+function generateExport() {
+  if (!selected.size) {
+    alert("Selecione ao menos uma notícia antes de gerar o texto.");
+    return;
+  }
+
+  const lines = [];
+  const selArr = [...selected].sort((a,b) => a-b);
+
+  selArr.forEach((idx, pos) => {
+    const n = filteredNews[idx];
+    const dateStr = n.pubDate
+      ? new Date(n.pubDate).toLocaleDateString("pt-BR", { day:"2-digit", month:"long", year:"numeric" })
+      : "data não disponível";
+
+    lines.push(`${pos + 1}. ${n.title}`);
+    lines.push(`   Fonte: ${n.source} | Data: ${dateStr}`);
+    if (n.description) lines.push(`   ${n.description}`);
+    lines.push(`   Link: ${n.link}`);
+    lines.push("");
+  });
+
+  document.getElementById("export-text").value = lines.join("\n");
+  const panel = document.getElementById("export-panel");
+  panel.style.display = "block";
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("copy-success").style.display = "none";
+}
+
+function copyExport() {
+  const ta = document.getElementById("export-text");
+  ta.select();
+  try {
+    document.execCommand("copy");
+  } catch {
+    navigator.clipboard.writeText(ta.value).catch(() => {});
+  }
+  const cs = document.getElementById("copy-success");
+  cs.style.display = "flex";
+  setTimeout(() => cs.style.display = "none", 2500);
+}
+
+/* ──────────────────────────────────────────────
+   HELPERS
+────────────────────────────────────────────── */
+function setStatus(active, text) {
+  const bar = document.getElementById("status-bar");
+  bar.style.display = active ? "flex" : "none";
+  if (text) document.getElementById("status-text").textContent = text;
+}
+
+function showError(msg) {
+  const c = document.getElementById("error-container");
+  c.innerHTML = `<div class="error-banner">⚠️ ${msg}</div>`;
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+</script>
+</body>
+</html>
